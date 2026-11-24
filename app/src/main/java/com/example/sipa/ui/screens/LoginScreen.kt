@@ -132,7 +132,6 @@ fun LoginScreen(navController: NavController) {
                             }
                         } else {
                             isLoading = false
-                            // 🔥 NUEVO: Traducir los errores de Firebase a mensajes amigables
                             val exception = task.exception
                             mensajeErrorGeneral = when (exception) {
                                 is FirebaseAuthInvalidCredentialsException -> "Correo o contraseña incorrectos."

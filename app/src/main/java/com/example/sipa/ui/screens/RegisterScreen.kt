@@ -42,7 +42,6 @@ fun RegisterScreen(navController: NavController) {
     var telefono by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
 
-    // 🔥 NUEVO: Estados para los errores visuales en línea
     var nombreError by remember { mutableStateOf<String?>(null) }
     var correoError by remember { mutableStateOf<String?>(null) }
     var contrasenaError by remember { mutableStateOf<String?>(null) }
@@ -69,7 +68,6 @@ fun RegisterScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // 🔥 Campo Nombre
         OutlinedTextField(
             value = nombre,
             onValueChange = {
@@ -99,7 +97,6 @@ fun RegisterScreen(navController: NavController) {
         )
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 🔥 Campo Contraseña
         OutlinedTextField(
             value = contrasena,
             onValueChange = {
@@ -129,7 +126,7 @@ fun RegisterScreen(navController: NavController) {
         )
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 🔥 Campo Teléfono
+
         OutlinedTextField(
             value = telefono,
             onValueChange = { telefono = it },
