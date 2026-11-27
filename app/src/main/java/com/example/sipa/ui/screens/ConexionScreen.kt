@@ -24,6 +24,17 @@ fun ConexionScreen(
     val estado by vm.bleState.collectAsStateWithLifecycle()
     val ldr    by vm.ldr.collectAsStateWithLifecycle()
     val leds   by vm.leds.collectAsStateWithLifecycle()
+    val pendientes by vm.pendientes.collectAsStateWithLifecycle()
+
+    Text(
+        if (pendientes == 0) "✓ Todo sincronizado"
+        else "⚠ $pendientes lecturas pendientes de sincronizar",
+        style = MaterialTheme.typography.bodyMedium
+    )
+
+    OutlinedButton(onClick = { vm.sincronizarAhora() }) {
+        Text("Sincronizar ahora")
+    }
 
     var permisosOk by remember { mutableStateOf(false) }
     if (!permisosOk) {

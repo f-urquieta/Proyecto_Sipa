@@ -15,16 +15,22 @@ import com.example.sipa.ui.theme.SipaTheme
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.sipa.data.remote.SyncRepository
 import com.example.sipa.ui.screens.*
 import com.example.sipa.ui.theme.SipaBackground
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            SyncRepository(applicationContext).sincronizar()
+        }
         setContent {
             MaterialTheme {
                 Surface(
