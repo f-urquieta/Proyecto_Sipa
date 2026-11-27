@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.sipa.ble.BleRepository
 import com.example.sipa.ble.BleState
-import com.example.sipa.data.remote.SyncRepository
+import com.example.sipa.data.local.remote.SyncRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
 
 class SipaViewModel(
     private val ble: BleRepository,
-    private val sync: SyncRepository
+    private val sync: SyncRepository,
+    private val houseId: String
 ) : ViewModel() {
 
     val bleState: StateFlow<BleState> = ble.state
@@ -30,7 +31,6 @@ class SipaViewModel(
     private val _ultimoMensaje = MutableStateFlow<String?>(null)
     val ultimoMensaje: StateFlow<String?> = _ultimoMensaje.asStateFlow()
 
-    /** Cuántas lecturas están pendientes de subir a Firestore. */
     val pendientes: StateFlow<Int> = sync.pendientesFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
@@ -43,9 +43,8 @@ class SipaViewModel(
                         val v = msg.removePrefix("LDR:").toIntOrNull()
                         if (v != null) {
                             _ldr.value = v
-                            // 1) guardar SIEMPRE en local
-                            sync.guardarLectura("LDR", v)
-                            // 2) intentar subir a Firestore
+                            // <-- NUEVO: Pasamos el houseId a guardarLectura
+                            sync.guardarLectura(houseId, "LDR", v)
                             viewModelScope.launch { sync.sincronizar() }
                         }
                     }
@@ -81,7 +80,6 @@ class SipaViewModel(
     fun todosLosLeds(on: Boolean) =
         ble.sendCommand("LED:ALL:${if (on) 1 else 0}")
 
-    /** Fuerza un intento de sincronización (útil desde un botón "Sincronizar" o al volver a la app). */
     fun sincronizarAhora() = viewModelScope.launch { sync.sincronizar() }
 
     override fun onCleared() {
@@ -90,13 +88,15 @@ class SipaViewModel(
     }
 
     companion object {
-        fun factory(context: Context) = object : ViewModelProvider.Factory {
+        // <-- NUEVO: La fábrica ahora recibe el houseId
+        fun factory(context: Context, houseId: String) = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 val app = context.applicationContext
                 return SipaViewModel(
                     BleRepository(app),
-                    SyncRepository(app)
+                    SyncRepository(app),
+                    houseId // <-- NUEVO: Se lo pasamos al constructor
                 ) as T
             }
         }

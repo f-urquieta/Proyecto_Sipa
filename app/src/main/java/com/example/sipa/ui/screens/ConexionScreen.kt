@@ -14,12 +14,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sipa.ble.BleState
 import com.example.sipa.ui.PedirPermisosBle
 import com.example.sipa.ui.SipaViewModel
+import com.example.sipa.ui.SipaViewModel.Companion.factory
 
 @Composable
 fun ConexionScreen(
+    houseId: String,
     vm: SipaViewModel = viewModel(
-        factory = SipaViewModel.factory(LocalContext.current.applicationContext)
-    )
+        factory = SipaViewModel.factory(LocalContext.current.applicationContext, houseId))
+
 ) {
     val estado by vm.bleState.collectAsStateWithLifecycle()
     val ldr    by vm.ldr.collectAsStateWithLifecycle()

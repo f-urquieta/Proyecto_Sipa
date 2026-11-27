@@ -1,4 +1,4 @@
-package com.example.sipa.data.remote
+package com.example.sipa.data.local.remote
 
 import android.content.Context
 import android.util.Log
@@ -17,43 +17,33 @@ class SyncRepository(context: Context) {
     private val auth = FirebaseAuth.getInstance()
 
     companion object {
-        private const val COLECCION = "lecturas"          // ← CAMBIAR si usas otra
         private const val MAX_INTENTOS = 5
         private const val TAG = "SyncRepository"
     }
 
-    /** Guarda una lectura localmente (SIEMPRE, aunque no haya internet). */
-    suspend fun guardarLectura(sensor: String, valor: Int) {
+    // AHORA REQUIERE EL houseId
+    suspend fun guardarLectura(houseId: String, sensor: String, valor: Int) {
         val lectura = LecturaPendiente(
+            houseId = houseId,
             sensor = sensor,
             valor = valor,
             usuario = auth.currentUser?.uid
         )
         dao.insertar(lectura)
-        Log.d(TAG, "Lectura guardada localmente: $sensor=$valor (id=${lectura.id})")
+        Log.d(TAG, "Lectura guardada local: $sensor=$valor para casa $houseId")
     }
 
-    /** Número de lecturas pendientes de sincronizar (para mostrar en UI). */
     fun pendientesFlow(): Flow<Int> = dao.contarPendientesFlow()
 
-    /**
-     * Intenta sincronizar todo lo pendiente con Firestore.
-     * Devuelve cuántas se sincronizaron con éxito.
-     */
     suspend fun sincronizar(): Int {
         val pendientes = dao.obtenerPendientes(limite = 50)
         if (pendientes.isEmpty()) return 0
 
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            Log.w(TAG, "Sin usuario autenticado; no se sincroniza")
-            return 0
-        }
+        val uid = auth.currentUser?.uid ?: return 0
 
         var enviadas = 0
         for (lectura in pendientes) {
             try {
-                // Usar el id de Room como ID de documento = idempotencia
                 val data = mapOf(
                     "sensor"      to lectura.sensor,
                     "valor"       to lectura.valor,
@@ -61,22 +51,23 @@ class SyncRepository(context: Context) {
                     "dispositivo" to lectura.dispositivo,
                     "usuario"     to uid
                 )
-                firestore.collection(COLECCION)
+
+                // NUEVA RUTA: houses/{houseId}/history/{id}
+                firestore.collection("houses")
+                    .document(lectura.houseId)
+                    .collection("history")
                     .document(lectura.id.toString())
                     .set(data)
                     .await()
 
-                // Solo si Firestore confirma, borramos local
                 dao.borrar(lectura.id)
                 enviadas++
             } catch (e: Exception) {
                 Log.w(TAG, "Fallo al enviar id=${lectura.id}: ${e.message}")
                 dao.incrementarIntento(lectura.id)
-                // Si ya falló muchas veces, detenemos este batch (probablemente sin red)
                 if (lectura.intentos + 1 >= MAX_INTENTOS) break
             }
         }
-        Log.d(TAG, "Sincronizadas $enviadas de ${pendientes.size}")
         return enviadas
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add // 🔥 NUEVO IMPORT
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lightbulb
@@ -165,7 +166,29 @@ fun HomeScreen(navController: NavController) {
                     Text("Mi casa", fontWeight = FontWeight.Bold, color = SipaTextDark)
                     Text("Madrid · Europe/Madrid · UTC+02:00", color = SipaTextLight, fontSize = 12.sp)
                 }
-                Icon(Icons.Default.Settings, contentDescription = "Ajustes", tint = SipaTextDark)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Botón para ir a conectar el Arduino
+                    IconButton(
+                        onClick = {
+                            if (houseId != null) {
+                                navController.navigate("conexion_arduino/$houseId")
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Bluetooth,
+                            contentDescription = "Conectar Arduino",
+                            tint = SipaGold
+                        )
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Ajustes",
+                        tint = SipaTextDark,
+                        modifier = Modifier.padding(start = 8.dp) // Un poco de espacio
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
