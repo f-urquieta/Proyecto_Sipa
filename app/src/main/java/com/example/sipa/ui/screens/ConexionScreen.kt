@@ -7,8 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sipa.ble.BleState
@@ -59,6 +61,22 @@ fun ConexionScreen(
                 Text("Desconectar")
             }
         }
+
+        if (estado !is BleState.Connected) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFCDD2)), // Rojo suave
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "⚠️ Dispositivo desconectado. Los comandos están deshabilitados. La app intentará reconectarse automáticamente.",
+                    color = Color(0xFFB71C1C),
+                    modifier = Modifier.padding(12.dp),
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        Text("Estado: ${estado::class.simpleName}", style = MaterialTheme.typography.titleMedium)
 
         Button(onClick = { vm.leerLdr() }, enabled = estado is BleState.Connected) {
             Text("Leer LDR")
